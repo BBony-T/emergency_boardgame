@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>응급처치 주사위 보드게임</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Jua 폰트 -->
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Jua", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #e9f7ff;
+      color: #333;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 14px 36px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+    header p {
+      margin: 3px 0;
+      font-size: 0.98rem;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .tag {
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 메인 2컬럼 레이아웃 */
+    .main-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .left-panel {
+      flex: 0 0 320px;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .right-panel {
+      flex: 1 1 0;
+      min-width: 340px;
+    }
+
+    section {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    section h2 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    p {
+      margin: 5px 0;
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+    ul {
+      margin: 6px 0 4px 18px;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+
+    /* S자 보드 */
+    .board-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .board-row {
+      display: flex;
+      gap: 6px;
+    }
+    .board-row.reverse {
+      flex-direction: row-reverse;
+    }
+
+    .tile {
+      background: #f7fbff;
+      border-radius: 12px;
+      padding: 6px 7px 4px;
+      border: 1px solid #d6e9ff;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      position: relative;
+      overflow: hidden;
+      min-height: 70px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tile::before {
+      content: "";
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      width: 26px;
+      height: 26px;
+      background: rgba(135, 206, 250, 0.3);
+      border-radius: 50%;
+    }
+    .tile-label {
+      display: inline-block;
+      font-size: 0.76rem;
+      margin-bottom: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffebf0;
+      color: #c0392b;
+      position: relative;
+      z-index: 1;
+    }
+    .tile-text {
+      position: relative;
+      z-index: 1;
+      font-size: 0.84rem;
+    }
+    .tile.active {
+      border: 2px solid #ff7675;
+      box-shadow: 0 0 8px rgba(255, 118, 117, 0.7);
+    }
+    .tile.special-ladder {
+      background: #fef9e7;
+      border-color: #f9e79f;
+    }
+    .tile.special-gold {
+      background: #fff7e6;
+      border-color: #f5c26b;
+    }
+
+    .token-row {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      position: relative;
+      z-index: 2;
+    }
+    .token {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.86rem;
+    }
+    select, button {
+      font-family: inherit;
+    }
+    #teamCount {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #74b9ff;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+    }
+    button:disabled {
+      background: #b0bec5;
+      cursor: default;
+      box-shadow: none;
+    }
+    #diceResult {
+      font-size: 1.1rem;
+      margin-left: 4px;
+    }
+    #turnInfo, #positionInfo {
+      font-size: 0.86rem;
+      margin-top: 3px;
+    }
+
+    .team-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .team-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: #f7fbff;
+      font-size: 0.82rem;
+    }
+    .team-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .team-pill.current {
+      border-color: #ff7675;
+      background: #ffecec;
+    }
+
+    .tip-list li {
+      margin-bottom: 5px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #777;
+      margin-top: 8px;
+    }
+
+    /* 모달 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      text-align: left;
+    }
+    .modal h3 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+    .modal p {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .modal-button-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      background: #eceff1;
+      color: #333;
+      box-shadow: none;
+    }
+    .btn-danger {
+      background: #ff7675;
+    }
+
+    @media (max-width: 800px) {
+      .left-panel {
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+      .right-panel {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>응급처치 주사위 보드게임 🎲</h1>
+      <p>상황별 응급처치를 즐겁게 익히는 고등학교 2학년 보건수업용 보드게임</p>
+      <div class="tag-row">
+        <div class="tag">대상: 고등학교 2학년</div>
+        <div class="tag">인원: 3~5명 팀별 진행</div>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- 왼쪽 패널: 목표 + 컨트롤 + 팀현황 + 요약 -->
+      <div class="left-panel">
+        <section>
+          <h2>🎯 게임 목표</h2>
+          <p>주사위를 굴려 보드판을 이동하며, 각 칸의 응급상황 미션을 수행하고 정답을 맞히면 그 칸에 머무를 수 있다. 틀리면 한 칸 뒤로 이동!</p>
+          <p>사다리나 황금카드를 통해 특별한 기회를 얻을 수 있다.</p>
+          <p><strong>가장 먼저 도착한 팀부터 순위가 결정된다!</strong></p>
+        </section>
+
+        <section>
+          <h2>🎮 게임 진행 컨트롤</h2>
+          <div class="control-row">
+            <label>
+              팀 수 선택:
+              <select id="teamCount">
+                <option value="3" selected>3팀</option>
+                <option value="4">4팀</option>
+                <option value="5">5팀</option>
+              </select>
+            </label>
+            <button id="startBtn">게임 시작</button>
+          </div>
+          <div class="control-row">
+            <button id="rollBtn" disabled>주사위 굴리기</button>
+            <span id="diceResult">🎲 ?</span>
+          </div>
+          <p id="turnInfo">현재: -</p>
+          <p id="positionInfo">말 위치: -</p>
+        </section>
+
+        <section>
+          <h2>🏁 팀 현황</h2>
+          <div id="teamsStatus" class="team-status"></div>
+        </section>
+
+        <section>
+          <h2>🪜 게임 진행 요약</h2>
+          <ul>
+            <li>팀별로 주사위를 굴려 보드판 위 말을 이동한다.</li>
+            <li>도착한 칸의 미션을 수행한다.</li>
+            <li>정답이면 그 칸에 머무르고, 오답이면 한 칸 뒤로 이동한다.</li>
+            <li>사다리 칸에 도착하면 표시된 번호로 자동 이동한다.</li>
+            <li>황금카드 칸에서는 무작위 황금카드를 뽑아 효과를 적용한다.</li>
+            <li>먼저 도착한 순서대로 <strong>1등, 2등, 3등…</strong> 팀 순위가 결정된다.</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- 오른쪽 패널: 보드판 -->
+      <div class="right-panel">
+        <section>
+          <h2>🩹 칸별 미션 보드판 (S자 경로)</h2>
+          <div id="boardGrid" class="board-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <section>
+      <h2>💡 활용 팁</h2>
+      <ul class="tip-list">
+        <li>교실 바닥에 대형 보드판을 만들어 실제로 이동하게 하면 몰입도가 더욱 올라간다.</li>
+        <li>미션 수행 시 팀원 모두가 참여하도록 역할(리더, 발표자, 시범자 등)을 나누어 진행한다.</li>
+        <li>황금카드는 교사가 직접 추가 제작해서 반마다 다른 이벤트로 구성해도 좋다.</li>
+      </ul>
+    </section>
+
+    <footer>
+      응급처치는 “지식 + 반복 연습 + 침착함”으로 완성됩니다. 🎲🩹
+    </footer>
+  </div>
+
+  <!-- 미션 / 황금카드 모달 -->
+  <div id="overlay" class="overlay hidden">
+    <div class="modal" id="modalBox">
+      <h3 id="modalTitle">미션</h3>
+      <p id="modalBody"></p>
+      <p id="modalSub" style="font-size:0.8rem; color:#666;"></p>
+      <div class="modal-button-row" id="modalButtons"></div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 보드 데이터 구성 ======
+    // 인덱스 + 1 = 칸 번호
+    const tilesData = [
+      { label: "출발", type: "start", mission: "“응급처치의 첫걸음! 준비 완료!”" },
+      {
+        label: "119 신고",
+        type: "mission",
+        mission: "119 신고 시 필수 정보 3가지 말하기<br>(위치, 상황, 환자 상태 등)"
+      },
+      {
+        label: "CPR",
+        type: "mission",
+        mission: "CPR 중 환자가 반응을 보인다면? 실제 상황에서 어떻게 해야 할지 설명하거나 시범 보이기"
+      },
+      {
+        label: "코피",
+        type: "mission",
+        mission: "코피가 날 때의 응급처치 시범 보이기"
+      },
+      {
+        label: "화상",
+        type: "mission",
+        mission: "화상 응급처치 방법 말하기"
+      },
+      {
+        label: "사다리 ↑",
+        type: "ladderUp",
+        targetIndex: 11, // 12번 칸
+        mission: "사다리 발견! → 12번 칸으로 이동"
+      },
+      {
+        label: "벌에 쏘임",
+        type: "mission",
+        mission: "벌에 쏘였을 때의 응급처치 말하기"
+      },
+      {
+        label: "황금카드",
+        type: "gold",
+        mission: "황금카드 뽑기!"
+      },
+      {
+        label: "기절",
+        type: "mission",
+        mission: "기절한 친구 발견! 해야 할 첫 행동은?"
+      },
+      {
+        label: "골절",
+        type: "mission",
+        mission: "골절이 의심될 때의 응급처치 설명 또는 시범 보이기"
+      },
+      {
+        label: "사다리 ↓",
+        type: "ladderDown",
+        targetIndex: 4, // 5번 칸
+        mission: "사다리 아래로! → 5번 칸으로 이동"
+      },
+      {
+        label: "식중독",
+        type: "mission",
+        mission: "식중독 증상 시 대처법 말하기"
+      },
+      {
+        label: "출혈",
+        type: "mission",
+        mission: "출혈이 심할 때의 응급처치 시범 보이기"
+      },
+      {
+        label: "황금카드",
+        type: "gold",
+        mission: "황금카드 뽑기!"
+      },
+      {
+        label: "열사병",
+        type: "mission",
+        mission: "열사병 증상과 응급처치 말하기"
+      },
+      {
+        label: "화학물질 눈",
+        type: "mission",
+        mission: "화학물질이 눈에 들어갔을 때의 응급처치 시범 보이기"
+      },
+      {
+        label: "사다리 ↑",
+        type: "ladderUp",
+        targetIndex: 21, // 22번 칸
+        mission: "사다리 발견! → 22번 칸으로 이동"
+      },
+      {
+        label: "심장마비 의심",
+        type: "mission",
+        mission: "심장마비 의심 시 해야 할 일 순서대로 말하기"
+      },
+      {
+        label: "황금카드",
+        type: "gold",
+        mission: "황금카드 뽑기!"
+      },
+      {
+        label: "기도폐쇄",
+        type: "mission",
+        mission: "기침이 멈추지 않는 친구! 기도폐쇄 응급처치 시범 보이기"
+      },
+      {
+        label: "사다리 ↓",
+        type: "ladderDown",
+        targetIndex: 9, // 10번 칸
+        mission: "사다리 아래로! → 10번 칸으로 이동"
+      },
+      {
+        label: "감전",
+        type: "mission",
+        mission: "감전 사고 시 응급처치 말하기"
+      },
+      {
+        label: "황금카드",
+        type: "gold",
+        mission: "황금카드 뽑기!"
+      },
+      {
+        label: "마무리",
+        type: "mission",
+        mission: "응급처치 후 반드시 해야 할 일 말하기<br>(의료기관 이송, 보호자 연락 등)"
+      },
+      {
+        label: "도착",
+        type: "finish",
+        mission: "도착! “당신은 응급처치 마스터!” 🏆"
+      }
+    ];
+
+    // 황금카드 목록
+    const goldenCards = [
+      {
+        text: "응급처치 도구 획득! 앞으로 2칸 이동",
+        effect: "move",
+        delta: 2
+      },
+      {
+        text: "당황해서 신고 내용을 빠뜨렸다! 뒤로 1칸 이동",
+        effect: "move",
+        delta: -1
+      },
+      {
+        text: "침착하게 대처! 다음 문제 자동 통과 (정답 처리)",
+        effect: "autoPass"
+      }
+    ];
+
+    // ====== DOM 요소 ======
+    const boardGrid = document.getElementById("boardGrid");
+    const teamCountSelect = document.getElementById("teamCount");
+    const startBtn = document.getElementById("startBtn");
+    const rollBtn = document.getElementById("rollBtn");
+    const diceResultSpan = document.getElementById("diceResult");
+    const turnInfo = document.getElementById("turnInfo");
+    const positionInfo = document.getElementById("positionInfo");
+    const teamsStatus = document.getElementById("teamsStatus");
+
+    const overlay = document.getElementById("overlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalSub = document.getElementById("modalSub");
+    const modalButtons = document.getElementById("modalButtons");
+
+    // ====== 보드 DOM 생성 (S자 배치) ======
+    const tileElements = [];
+    function buildBoard() {
+      boardGrid.innerHTML = "";
+      tileElements.length = 0;
+
+      const cols = 5; // 5x5 구조
+      const rowCount = Math.ceil(tilesData.length / cols);
+
+      for (let r = 0; r < rowCount; r++) {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "board-row";
+        if (r % 2 === 1) {
+          rowDiv.classList.add("reverse"); // S자 모양
+        }
+
+        for (let c = 0; c < cols; c++) {
+          const index = r * cols + c;
+          if (index >= tilesData.length) break;
+          const tile = tilesData[index];
+
+          const div = document.createElement("div");
+          div.className = "tile";
+          if (tile.type === "ladderUp" || tile.type === "ladderDown") {
+            div.classList.add("special-ladder");
+          }
+          if (tile.type === "gold") {
+            div.classList.add("special-gold");
+          }
+
+          const label = document.createElement("span");
+          label.className = "tile-label";
+          label.textContent = (index + 1) + "번 · " + tile.label;
+
+          const text = document.createElement("div");
+          text.className = "tile-text";
+          text.innerHTML = tile.mission;
+
+          const tokenRow = document.createElement("div");
+          tokenRow.className = "token-row";
+
+          div.appendChild(label);
+          div.appendChild(text);
+          div.appendChild(tokenRow);
+
+          rowDiv.appendChild(div);
+          tileElements.push(div);
+        }
+        boardGrid.appendChild(rowDiv);
+      }
+    }
+
+    buildBoard();
+
+    // ====== 게임 상태 ======
+    const teamColors = ["#ff7675", "#74b9ff", "#55efc4", "#ffeaa7", "#a29bfe"];
+
+    let teams = []; // {name, color, pos, autoPass, finished, rank}
+    let currentTeamIndex = 0;
+    let gameStarted = false;
+    let gameOver = false;
+    let moving = false;
+    let finishedCount = 0;
+
+    function resetGame() {
+      teams = [];
+      currentTeamIndex = 0;
+      gameStarted = false;
+      gameOver = false;
+      moving = false;
+      finishedCount = 0;
+      diceResultSpan.textContent = "🎲 ?";
+      turnInfo.textContent = "현재: -";
+      positionInfo.textContent = "말 위치: -";
+      rollBtn.disabled = true;
+      tileElements.forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".token-row").forEach((row) => (row.innerHTML = ""));
+      teamsStatus.innerHTML = "";
+    }
+
+    function renderTeamsStatus() {
+      teamsStatus.innerHTML = "";
+      teams.forEach((team, idx) => {
+        const pill = document.createElement("div");
+        pill.className = "team-pill";
+        if (idx === currentTeamIndex && !gameOver && !team.finished) {
+          pill.classList.add("current");
+        }
+        const colorDot = document.createElement("div");
+        colorDot.className = "team-color-dot";
+        colorDot.style.backgroundColor = team.color;
+        const text = document.createElement("span");
+        const tileNum = team.pos + 1;
+        let suffix = "";
+        if (team.finished && team.rank) {
+          suffix = ` (${team.rank}등 도착)`;
+        }
+        text.textContent = `${team.name} - ${tileNum}번 칸${suffix}`;
+        pill.appendChild(colorDot);
+        pill.appendChild(text);
+        teamsStatus.appendChild(pill);
+      });
+    }
+
+    function renderTokens() {
+      document.querySelectorAll(".token-row").forEach((row) => (row.innerHTML = ""));
+      teams.forEach((team, idx) => {
+        const tileEl = tileElements[team.pos];
+        const tokenRow = tileEl.querySelector(".token-row");
+        const token = document.createElement("div");
+        token.className = "token";
+        token.style.backgroundColor = team.color;
+        token.textContent = (idx + 1);
+        tokenRow.appendChild(token);
+      });
+
+      tileElements.forEach((t) => t.classList.remove("active"));
+      if (teams.length > 0 && !gameOver) {
+        const current = teams[currentTeamIndex];
+        if (!current.finished) {
+          const currentTile = tileElements[current.pos];
+          currentTile.classList.add("active");
+        }
+      }
+    }
+
+    function updateTurnInfo() {
+      if (!gameStarted || teams.length === 0) {
+        turnInfo.textContent = "현재: -";
+        positionInfo.textContent = "말 위치: -";
+        return;
+      }
+      const team = teams[currentTeamIndex];
+      turnInfo.textContent = `현재 차례: ${team.name}${team.finished ? " (완주)" : ""}`;
+      positionInfo.textContent = `현재 위치: ${team.pos + 1}번 칸`;
+    }
+
+    // ====== 모달 ======
+    function openModal({ title, body, sub = "", buttons = [] }) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = body;
+      modalSub.innerHTML = sub;
+      modalButtons.innerHTML = "";
+      buttons.forEach((btn) => {
+        const b = document.createElement("button");
+        b.textContent = btn.label;
+        if (btn.className) {
+          b.classList.add(...btn.className.split(" "));
+        }
+        b.addEventListener("click", btn.onClick);
+        modalButtons.appendChild(b);
+      });
+      overlay.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      overlay.classList.add("hidden");
+      modalButtons.innerHTML = "";
+    }
+
+    // ====== 말 이동 애니메이션 ======
+    function moveSteps(teamIdx, steps, callback) {
+      const team = teams[teamIdx];
+      if (steps === 0) {
+        callback && callback();
+        return;
+      }
+      moving = true;
+      const dir = steps > 0 ? 1 : -1;
+      let remaining = Math.abs(steps);
+
+      function step() {
+        if (remaining === 0) {
+          moving = false;
+          renderTokens();
+          renderTeamsStatus();
+          updateTurnInfo();
+          callback && callback();
+          return;
+        }
+        let newPos = team.pos + dir;
+        if (newPos < 0) newPos = 0;
+        if (newPos >= tilesData.length) newPos = tilesData.length - 1;
+        team.pos = newPos;
+
+        renderTokens();
+        renderTeamsStatus();
+        updateTurnInfo();
+
+        remaining--;
+        setTimeout(step, 220);
+      }
+      step();
+    }
+
+    // ====== 최종 순위 모달 ======
+    function showFinalRanking() {
+      const ranked = teams
+        .filter((t) => t.finished && t.rank)
+        .sort((a, b) => a.rank - b.rank);
+      const body = ranked
+        .map((t) => `${t.rank}등: ${t.name}`)
+        .join("<br>");
+      openModal({
+        title: "게임 종료! 최종 순위 🏆",
+        body,
+        sub: "",
+        buttons: [
+          {
+            label: "닫기",
+            className: "btn-secondary",
+            onClick: () => {
+              closeModal();
+            }
+          }
+        ]
+      });
+    }
+
+    // ====== 현재 칸 효과 처리 ======
+    function handleCurrentTile(afterAll) {
+      const team = teams[currentTeamIndex];
+      const tile = tilesData[team.pos];
+      const tileNum = team.pos + 1;
+
+      // 도착 칸
+      if (tile.type === "finish") {
+        if (!team.finished) {
+          finishedCount++;
+          team.finished = true;
+          team.rank = finishedCount;
+        }
+        renderTeamsStatus();
+        renderTokens();
+        updateTurnInfo();
+
+        openModal({
+          title: `도착! 🎉 (${team.rank}등)`,
+          body: `${team.name}이(가) 도착했습니다!<br>“응급처치 마스터 달성!”`,
+          sub: "",
+          buttons: [
+            {
+              label: "확인",
+              className: "btn-secondary",
+              onClick: () => {
+                closeModal();
+                if (finishedCount === teams.length) {
+                  gameOver = true;
+                  rollBtn.disabled = true;
+                  showFinalRanking();
+                }
+                afterAll && afterAll();
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      // 사다리 위/아래
+      if (tile.type === "ladderUp" || tile.type === "ladderDown") {
+        const target = tile.targetIndex;
+        const dir = target > team.pos ? 1 : -1;
+        const steps = Math.abs(target - team.pos);
+
+        openModal({
+          title: tile.type === "ladderUp" ? "사다리 발견! 🪜" : "사다리 아래로! 🪜",
+          body: tile.mission,
+          sub: `${tileNum}번 칸 → ${target + 1}번 칸으로 이동합니다.`,
+          buttons: [
+            {
+              label: "이동",
+              className: "btn-secondary",
+              onClick: () => {
+                closeModal();
+                moveSteps(currentTeamIndex, dir * steps, () => {
+                  handleCurrentTile(afterAll);
+                });
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      // 황금카드
+      if (tile.type === "gold") {
+        const card = goldenCards[Math.floor(Math.random() * goldenCards.length)];
+        if (card.effect === "move") {
+          openModal({
+            title: "황금카드! 💛",
+            body: card.text,
+            sub: `${card.delta > 0 ? "앞으로 " + card.delta + "칸" : "뒤로 " + Math.abs(card.delta) + "칸"} 이동합니다.`,
+            buttons: [
+              {
+                label: "이동",
+                className: "btn-secondary",
+                onClick: () => {
+                  closeModal();
+                  moveSteps(currentTeamIndex, card.delta, () => {
+                    handleCurrentTile(afterAll);
+                  });
+                }
+              }
+            ]
+          });
+          return;
+        } else if (card.effect === "autoPass") {
+          team.autoPass = true;
+          openModal({
+            title: "황금카드! 💛",
+            body: card.text,
+            sub: "다음 미션 칸에 도착하면 자동으로 정답 처리됩니다.",
+            buttons: [
+              {
+                label: "확인",
+                className: "btn-secondary",
+                onClick: () => {
+                  closeModal();
+                  afterAll && afterAll();
+                }
+              }
+            ]
+          });
+          return;
+        }
+      }
+
+      // 일반 미션 칸
+      if (tile.type === "mission") {
+        if (team.autoPass) {
+          team.autoPass = false;
+          openModal({
+            title: `자동 통과! ✅ (${tileNum}번 칸)`,
+            body: tile.mission,
+            sub: "황금카드 효과로 이 미션은 자동 정답 처리됩니다.",
+            buttons: [
+              {
+                label: "확인",
+                className: "btn-secondary",
+                onClick: () => {
+                  closeModal();
+                  afterAll && afterAll();
+                }
+              }
+            ]
+          });
+          return;
+        }
+
+        openModal({
+          title: `미션 (${tileNum}번 칸)`,
+          body: tile.mission,
+          sub: "정답이면 이 칸에 머무르고, 오답이면 한 칸 뒤로 이동합니다.",
+          buttons: [
+            {
+              label: "정답 👍",
+              className: "btn-secondary",
+              onClick: () => {
+                closeModal();
+                afterAll && afterAll();
+              }
+            },
+            {
+              label: "오답 😢",
+              className: "btn-danger",
+              onClick: () => {
+                closeModal();
+                moveSteps(currentTeamIndex, -1, () => {
+                  afterAll && afterAll();
+                });
+              }
+            }
+          ]
+        });
+        return;
+      }
+
+      // 출발/기타 칸
+      afterAll && afterAll();
+    }
+
+    // ====== 턴 마무리 & 다음 팀 ======
+    function endTurn() {
+      if (gameOver) return;
+      if (teams.length === 0) return;
+
+      let attempts = 0;
+      do {
+        currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+        attempts++;
+        if (attempts > teams.length) {
+          break;
+        }
+      } while (teams[currentTeamIndex].finished);
+
+      renderTokens();
+      renderTeamsStatus();
+      updateTurnInfo();
+    }
+
+    // ====== 이벤트 ======
+    startBtn.addEventListener("click", () => {
+      resetGame();
+      const count = parseInt(teamCountSelect.value, 10);
+      for (let i = 0; i < count; i++) {
+        teams.push({
+          name: `팀 ${i + 1}`,
+          color: teamColors[i],
+          pos: 0,
+          autoPass: false,
+          finished: false,
+          rank: null
+        });
+      }
+      gameStarted = true;
+      gameOver = false;
+      finishedCount = 0;
+      rollBtn.disabled = false;
+      currentTeamIndex = 0;
+
+      renderTokens();
+      renderTeamsStatus();
+      updateTurnInfo();
+    });
+
+    rollBtn.addEventListener("click", () => {
+      if (!gameStarted || gameOver || moving) return;
+      if (teams.length === 0) return;
+
+      const team = teams[currentTeamIndex];
+      if (team.finished) {
+        endTurn();
+        return;
+      }
+
+      const dice = Math.floor(Math.random() * 6) + 1;
+      diceResultSpan.textContent = "🎲 " + dice;
+
+      tileElements.forEach((t) => t.classList.remove("active"));
+
+      const maxIndex = tilesData.length - 1;
+      const potential = team.pos + dice;
+      const steps = potential > maxIndex ? maxIndex - team.pos : dice;
+
+      moveSteps(currentTeamIndex, steps, () => {
+        handleCurrentTile(() => {
+          if (!gameOver) {
+            endTurn();
+          }
+        });
+      });
+    });
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
